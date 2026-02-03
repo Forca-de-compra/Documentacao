@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGCI Realli - Protótipo V3</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #15803d; /* Verde Realli */
+            --primary-dark: #14532d;
+            --secondary: #3b82f6;
+            --bg: #F3F4F6;
+            --surface: #FFFFFF;
+            --text: #1F2937;
+            --border: #E5E7EB;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --success: #10B981;
+        }
+
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+        
+        /* Layout Geral */
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .hidden { display: none !important; }
+
+        /* Botões */
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; font-size: 0.9rem; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { background: #f9fafb; }
+        .btn-outline-blue { border: 1px solid var(--secondary); color: var(--secondary); background: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Cards e Painéis */
+        .card { background: var(--surface); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .page-title { font-size: 1.5rem; color: var(--text); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+
+        /* Inputs */
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        .input-group label { font-size: 0.8rem; font-weight: 600; color: #6b7280; }
+        .input-control { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+
+        /* Tabelas */
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #F9FAFB; padding: 12px; font-size: 0.75rem; text-transform: uppercase; color: #6B7280; border-bottom: 2px solid var(--border); font-weight: 700; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.9rem; }
+        .sub-info { font-size: 0.75rem; color: #666; display: block; }
+
+        /* Badges e Status */
+        .badge { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .bg-red { background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA; }
+        .bg-green { background: #ECFDF5; color: var(--success); border: 1px solid #A7F3D0; }
+        .bg-yellow { background: #FFFBEB; color: var(--warning); border: 1px solid #FDE68A; }
+
+        /* TELA 1: HOME */
+        .dashboard-actions { display: flex; gap: 15px; margin-bottom: 30px; }
+        .dash-btn { flex: 1; padding: 30px; border-radius: 12px; border: 1px solid var(--border); background: white; cursor: pointer; transition: 0.2s; text-align: left; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .dash-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .dash-icon { background: #dcfce7; color: var(--primary); padding: 15px; border-radius: 50%; }
+        .dash-text h3 { margin: 0 0 5px 0; font-size: 1.1rem; }
+        .dash-text p { margin: 0; color: #666; font-size: 0.85rem; }
+
+        /* TELA 2: PEDIDO */
+        .order-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 20px; align-items: end; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .ai-toolbar { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 15px; margin: 20px 0; }
+        
+        /* Modal (Popup) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 500px; max-width: 90%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .invoice-modal { width: 800px; }
+        .modal-header { font-size: 1.25rem; font-weight: bold; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-footer { margin-top: 25px; display: flex; justify-content: flex-end; gap: 10px; }
+        
+        /* Invoice Style no Modal */
+        .invoice-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; }
+        .invoice-total { font-size: 1.2rem; font-weight: bold; border-top: 2px solid var(--text); margin-top: 15px; padding-top: 10px; text-align: right; }
+
+    </style>
+</head>
+<body>
+
+    <div id="screen-home" class="container">
+        <div class="header-row">
+            <div class="page-title">
+                <span class="material-icons" style="color: var(--primary);">inventory_2</span>
+                SGCI - Dashboard Realli
+            </div>
+            <button class="btn btn-secondary" onclick="alert('Job executado! Estoques sincronizados com Omie.')">
+                <span class="material-icons">sync</span> Atualizar Estoque (Manual)
+            </button>
+        </div>
+
+        <div class="dashboard-actions">
+            <div class="dash-btn" onclick="goToOrder()">
+                <div class="dash-icon"><span class="material-icons">shopping_cart</span></div>
+                <div class="dash-text">
+                    <h3>Novo Pedido de Compra</h3>
+                    <p>Criar reposição baseada em sugestão inteligente.</p>
+                </div>
+            </div>
+
+            <div class="dash-btn" onclick="openModal('modal-price-link')">
+                <div class="dash-icon" style="background: #dbeafe; color: var(--secondary);"><span class="material-icons">attach_money</span></div>
+                <div class="dash-text">
+                    <h3>Atualizar Tabela de Preços</h3>
+                    <p>Gerar link para fornecedor ajustar valores.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="header-row" style="margin-bottom: 10px;">
+                <h3 style="margin:0; color: var(--danger); display: flex; align-items: center; gap: 5px;">
+                    <span class="material-icons">warning</span> Alerta de Ruptura (Estoque < 30 Dias)
+                </h3>
+                <span style="font-size: 0.85rem; color: #666;">Atualizado hoje às 04:00</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Fornecedor</th>
+                        <th>Giro Diário</th>
+                        <th>Estoque Atual</th>
+                        <th>Cobertura Est.</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>Chocolate Pó 50% 1kg</strong><br>
+                            <span class="sub-info">SKU: DR-00123</span>
+                        </td>
+                        <td>Duas Rodas Ind.</td>
+                        <td>4.5 un/dia</td>
+                        <td><span class="badge bg-red">12 un</span></td>
+                        <td style="color: var(--danger); font-weight: bold;">2.6 Dias</td>
+                        <td><button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="goToOrder()">Repor</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Cobertura Fracionada 1kg</strong><br>
+                            <span class="sub-info">SKU: DR-8821</span>
+                        </td>
+                        <td>Duas Rodas Ind.</td>
+                        <td>10.0 un/dia</td>
+                        <td><span class="badge bg-red">5 un</span></td>
+                        <td style="color: var(--danger); font-weight: bold;">0.5 Dias</td>
+                        <td><button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="goToOrder()">Repor</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <div id="screen-order" class="container hidden">
+        <div class="header-row">
+            <div class="page-title">
+                <button class="btn btn-secondary" onclick="goHome()" style="margin-right: 15px;">
+                    <span class="material-icons">arrow_back</span>
+                </button>
+                Novo Pedido: Duas Rodas Industrial
+            </div>
+            <div style="text-align: right; font-size: 0.85rem; color: #666;">
+                Última compra: <strong>12/12/2025</strong>
+            </div>
+        </div>
+
+        <div class="card order-header">
+            <div class="input-group">
+                <label>Fornecedor Selecionado</label>
+                <input type="text" class="input-control" value="DUAS RODAS INDUSTRIAL LTDA" disabled style="background: #e2e8f0;">
+            </div>
+            <div class="input-group">
+                <label>Prazo de Pagamento</label>
+                <select class="input-control">
+                    <option>28 dias</option>
+                    <option selected>28/45 dias</option>
+                    <option>À Vista (3% desc)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Previsão de Entrega</label>
+                <input type="date" class="input-control" value="2026-02-05">
+            </div>
+            <div>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="openModal('modal-invoice')">
+                    <span class="material-icons">check_circle</span> Finalizar Pedido
+                </button>
+            </div>
+        </div>
+
+        <div class="ai-toolbar">
+            <span class="material-icons" style="color: var(--secondary);">auto_awesome</span>
+            <span style="font-weight: 600; color: #1e3a8a;">Sugestão Inteligente:</span>
+            <span>Garantir estoque para</span>
+            <input type="number" class="input-control" value="30" style="width: 60px; text-align: center;">
+            <span>dias.</span>
+            <button class="btn btn-outline-blue" onclick="alert('IA: Filtrei produtos recorrentes com estoque abaixo de 30 dias e preenchi a quantidade.')">
+                Aplicar Sugestão
+            </button>
+            <span style="margin-left: auto; font-size: 0.8rem; color: #666;">
+                *Considera apenas produtos recorrentes
+            </span>
+        </div>
+
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="25%">Produto</th>
+                        <th width="8%">Últ. Preço</th>
+                        <th width="8%">Preço Atual</th>
+                        <th width="15%">Giro de Venda</th>
+                        <th width="8%">Estoque</th>
+                        <th width="10%">Qtd Compra</th>
+                        <th width="10%">Nova Cobertura</th>
+                        <th width="10%">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background: #fff7ed;">
+                        <td>
+                            <strong>Chocolate Pó 50% 1kg</strong>
+                            <span class="sub-info">SKU: DR-00123</span>
+                        </td>
+                        <td>R$ 28,00</td>
+                        <td><input type="text" class="input-control" value="R$ 28,50" style="width: 70px; padding: 4px;"></td>
+                        <td>
+                            <span class="sub-info">Dia: 4.5</span>
+                            <span class="sub-info">Sem: 31.0</span>
+                            <span class="sub-info">Mês: 135.0</span>
+                        </td>
+                        <td><span class="badge bg-red">12 un</span></td>
+                        <td><input type="number" class="input-control" value="123" style="width: 60px; text-align: center; border-color: var(--primary); font-weight: bold;"></td>
+                        <td style="font-weight: bold; color: var(--success);">30 Dias</td>
+                        <td><span class="badge bg-green">Sugerido</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Granulado Macio 500g</strong>
+                            <span class="sub-info">SKU: DR-5511</span>
+                        </td>
+                        <td>R$ 12,00</td>
+                        <td>R$ 12,00</td>
+                        <td>
+                            <span class="sub-info">Dia: 1.0</span>
+                            <span class="sub-info">Sem: 7.0</span>
+                            <span class="sub-info">Mês: 30.0</span>
+                        </td>
+                        <td><span class="badge bg-green">45 un</span></td>
+                        <td><input type="number" class="input-control" placeholder="0" style="width: 60px; text-align: center;"></td>
+                        <td>45 Dias</td>
+                        <td><span class="badge bg-green">Estoque OK</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <div id="modal-price-link" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">Gerar Link de Tabela</div>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label>Selecione o Fornecedor</label>
+                <select class="input-control">
+                    <option>DUAS RODAS INDUSTRIAL LTDA</option>
+                    <option>NESTLÉ BRASIL</option>
+                    <option>COCA COLA FEMSA</option>
+                </select>
+            </div>
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 20px;">
+                Isso gerará um link único válido por 48h para o fornecedor atualizar os custos no sistema. Isso não cria um pedido de compra.
+            </p>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-price-link')">Cancelar</button>
+                <button class="btn btn-primary" onclick="alert('Link gerado e copiado: app.realli.com/cotacao/uuid-123'); closeModal('modal-price-link')">Gerar e Copiar Link</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-invoice" class="modal-overlay hidden">
+        <div class="modal-content invoice-modal">
+            <div class="modal-header">Resumo do Pedido (Simulação Nota)</div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; background: #f8fafc; padding: 15px; border-radius: 6px;">
+                <div>
+                    <strong>Fornecedor:</strong> DUAS RODAS INDUSTRIAL<br>
+                    <strong>Prazo Pgto:</strong> 28/45 dias<br>
+                    <strong>Previsão Entrega:</strong> 05/02/2026
+                </div>
+                <div style="text-align: right;">
+                    <strong>Emissão:</strong> 26/01/2026<br>
+                    <strong>Status Futuro:</strong> Pedido Aceito (Omie)
+                </div>
+            </div>
+
+            <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); margin-bottom: 20px;">
+                <table>
+                    <thead style="position: sticky; top: 0;">
+                        <tr>
+                            <th>Item</th>
+                            <th style="text-align: right;">Qtd</th>
+                            <th style="text-align: right;">Unitário</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Chocolate Pó 50% 1kg</td>
+                            <td style="text-align: right;">123</td>
+                            <td style="text-align: right;">R$ 28,50</td>
+                            <td style="text-align: right;">R$ 3.505,50</td>
+                        </tr>
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="invoice-total">
+                Total do Pedido: R$ 3.505,50
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-invoice')">Voltar e Editar</button>
+                <button class="btn btn-primary" onclick="confirmOrder()">
+                    <span class="material-icons">send</span> Confirmar e Integrar no Omie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica simples de navegação para o protótipo
+        function goToOrder() {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-order').classList.remove('hidden');
+        }
+
+        function goHome() {
+            document.getElementById('screen-order').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function confirmOrder() {
+            alert('Sucesso! \n\n1. Pedido enviado para API Omie (Status: Pedido Aceito).\n2. Estoque Virtual atualizado.\n3. Redirecionando para Dashboard...');
+            closeModal('modal-invoice');
+            goHome();
+        }
+    </script>
+</body>
+</html>
